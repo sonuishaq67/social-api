@@ -15,7 +15,7 @@ func (h *SocialMediaHandler) UpdateUser(w http.ResponseWriter, r *http.Request) 
 	log.Printf("[INFO] UpdateUser handler called - Method: %s, Path: %s", r.Method, r.URL.Path)
 
 	vars := mux.Vars(r)
-	id, err := strconv.Atoi(vars["id"])
+	userID, err := strconv.Atoi(vars["user"])
 	if err != nil {
 		log.Printf("[ERROR] Invalid user ID: %v", err)
 		http.Error(w, "Invalid user ID", http.StatusBadRequest)
@@ -40,7 +40,7 @@ func (h *SocialMediaHandler) UpdateUser(w http.ResponseWriter, r *http.Request) 
 		updates["password"] = updatedUser.Password
 	}
 
-	result := h.DBWriter.Model(&models.User{}).Where("id = ?", id).Updates(updates)
+	result := h.DBWriter.Model(&models.User{}).Where("id = ?", userID).Updates(updates)
 
 	if result.Error != nil {
 		log.Printf("[ERROR] Database query error: %v", result.Error)
@@ -49,13 +49,13 @@ func (h *SocialMediaHandler) UpdateUser(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if result.RowsAffected == 0 {
-		log.Printf("[WARN] No user found with ID: %d", id)
+		log.Printf("[WARN] No user found with ID: %d", userID)
 		http.Error(w, "User not found", http.StatusNotFound)
 		return
 	}
 
 	var resultUser models.User
-	result = h.DBReader.First(&resultUser, id)
+	result = h.DBReader.First(&resultUser, userID)
 
 	cacheKey := fmt.Sprintf("post:%d", resultUser.ID)
 	marshalledUser, err := json.Marshal(resultUser)
@@ -67,10 +67,10 @@ func (h *SocialMediaHandler) UpdateUser(w http.ResponseWriter, r *http.Request) 
 		log.Printf("[ERROR] Cache set error: %v", err)
 	}
 
-	log.Printf("[INFO] Successfully updated user with ID: %d", id)
+	log.Printf("[INFO] Successfully updated user with ID: %d", userID)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"message": "User updated successfully",
-		"user_id": id,
+		"user_id": userID,
 	})
 }
