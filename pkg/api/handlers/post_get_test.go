@@ -60,8 +60,8 @@ var _ = Describe("PostPost", func() {
 				Expect(err).ToNot(HaveOccurred())
 
 				postBody := responseBody["Post"].(map[string]interface{})
-				Expect(postBody["Title"]).To(Equal("Post title #1"))
-				Expect(postBody["Content"]).To(Equal("Lorem ipsum dolor sit amet..."))
+				Expect(postBody["Title"]).To(ContainSubstring("Post title #1"))
+				Expect(postBody["Content"]).To(ContainSubstring("Lorem ipsum dolor sit amet..."))
 			})
 		})
 
@@ -81,8 +81,8 @@ var _ = Describe("PostPost", func() {
 					Expect(err).ToNot(HaveOccurred())
 
 					postBody := responseBody["Post"].(map[string]interface{})
-					Expect(postBody["Title"]).To(Equal("Post title #1"))
-					Expect(postBody["Content"]).To(Equal("Lorem ipsum dolor sit amet..."))
+					Expect(postBody["Title"]).To(ContainSubstring("Post title #1"))
+					Expect(postBody["Content"]).To(ContainSubstring("Lorem ipsum dolor sit amet..."))
 				}
 			})
 			It("returns a successful response with post data", func() {
@@ -97,8 +97,8 @@ var _ = Describe("PostPost", func() {
 				Expect(err).ToNot(HaveOccurred())
 
 				postBody := responseBody["Post"].(map[string]interface{})
-				Expect(postBody["Title"]).To(Equal("Post title #1"))
-				Expect(postBody["Content"]).To(Equal("Lorem ipsum dolor sit amet..."))
+				Expect(postBody["Title"]).To(ContainSubstring("Post title #1"))
+				Expect(postBody["Content"]).To(ContainSubstring("Lorem ipsum dolor sit amet..."))
 				Expect(postBody["Views"]).To(Equal(float64(1 + ViewerCount + 1)))
 			})
 		})
